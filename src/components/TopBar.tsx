@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   Wind,
   Download,
@@ -9,9 +9,7 @@ import {
   RefreshCw,
   ShieldCheck,
   AlertTriangle,
-  Search,
   Loader2,
-  X,
 } from "lucide-react";
 import type { AqiData } from "@/lib/types";
 
@@ -28,15 +26,6 @@ interface TopBarProps {
   onInstallPwa?: () => void;
   canInstallPwa?: boolean;
 }
-
-const QUICK_CITIES = [
-  "Chennai, India",
-  "Bengaluru, India",
-  "Mumbai, India",
-  "New Delhi, India",
-  "Hyderabad, India",
-  "Kolkata, India",
-];
 
 const ROOMS = ["Living Room", "Bedroom", "Kitchen", "Home Office"];
 
@@ -55,9 +44,6 @@ export function TopBar({
 
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
-  const [showCitySearch, setShowCitySearch] = useState(false);
-  const [searchValue, setSearchValue] = useState("");
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── Use My Location ──────────────────────────────────────────────────────
   const handleUseMyLocation = () => {
@@ -82,31 +68,6 @@ export function TopBar({
       },
       { timeout: 10000 }
     );
-  };
-
-  // ── City search with 500ms debounce ─────────────────────────────────────
-  const handleSearchChange = (value: string) => {
-    setSearchValue(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (value.trim().length < 2) return;
-    debounceRef.current = setTimeout(() => {
-      onRequestAqi({ city: value.trim() });
-      setShowCitySearch(false);
-      setSearchValue("");
-    }, 500);
-  };
-
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && searchValue.trim().length >= 2) {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      onRequestAqi({ city: searchValue.trim() });
-      setShowCitySearch(false);
-      setSearchValue("");
-    }
-    if (e.key === "Escape") {
-      setShowCitySearch(false);
-      setSearchValue("");
-    }
   };
 
   // ── Derived display helpers ──────────────────────────────────────────────
@@ -250,64 +211,6 @@ export function TopBar({
               )}
               Use My Location
             </button>
-
-            {/* City search toggle */}
-            <button
-              type="button"
-              onClick={() => setShowCitySearch((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1 text-xs font-medium text-[#131b2e] transition hover:bg-[#f2f3ff]"
-            >
-              <Search className="h-3 w-3 text-[#006591]" />
-              Search City
-            </button>
-
-            {/* City search dropdown */}
-            {showCitySearch && (
-              <div className="absolute right-0 top-full z-50 mt-1 w-72 rounded-xl border border-[#e2e8f0] bg-white p-3 shadow-lg">
-                <div className="flex items-center gap-1.5">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[#64748b]" />
-                  <input
-                    autoFocus
-                    type="text"
-                    value={searchValue}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    onKeyDown={handleSearchKeyDown}
-                    placeholder="Type a city name…"
-                    className="flex-1 bg-transparent text-sm text-[#131b2e] outline-none placeholder:text-[#94a3b8]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => { setShowCitySearch(false); setSearchValue(""); }}
-                    className="text-[#94a3b8] hover:text-[#131b2e]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <p className="mt-1 text-[10px] text-[#94a3b8]">
-                  Press Enter or wait 500ms to search · Esc to close
-                </p>
-                <hr className="my-2 border-[#f1f5f9]" />
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#64748b]">
-                  Quick select
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_CITIES.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => {
-                        onRequestAqi({ city: c });
-                        setShowCitySearch(false);
-                        setSearchValue("");
-                      }}
-                      className="rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-[#131b2e] hover:bg-[#f2f3ff] hover:text-[#006591]"
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -348,16 +251,6 @@ export function TopBar({
             )}
           </button>
 
-          {/* Mobile search city */}
-          <button
-            type="button"
-            onClick={() => setShowCitySearch((v) => !v)}
-            aria-label="Search city"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#006591]"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-
           {/* Room selector */}
           <div className="relative">
             <select
@@ -375,50 +268,6 @@ export function TopBar({
           </div>
         </div>
       </div>
-
-      {/* Mobile city search overlay */}
-      {showCitySearch && (
-        <div className="border-t border-[#f1f5f9] bg-white px-4 pb-3 pt-2 md:hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
-            <Search className="h-4 w-4 shrink-0 text-[#64748b]" />
-            <input
-              autoFocus
-              type="text"
-              value={searchValue}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              placeholder="Search city (e.g. Tokyo, Japan)…"
-              className="flex-1 bg-transparent text-sm text-[#131b2e] outline-none placeholder:text-[#94a3b8]"
-            />
-            <button
-              type="button"
-              onClick={() => { setShowCitySearch(false); setSearchValue(""); }}
-              className="text-[#94a3b8]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {QUICK_CITIES.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => {
-                  onRequestAqi({ city: c });
-                  setShowCitySearch(false);
-                  setSearchValue("");
-                }}
-                className="rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-[#131b2e]"
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-          {geoError && (
-            <p className="mt-2 text-xs text-[#93000a]">{geoError}</p>
-          )}
-        </div>
-      )}
     </header>
   );
 }
