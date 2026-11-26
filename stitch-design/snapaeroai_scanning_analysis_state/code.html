@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary":"#855300","inverse-on-surface":"#eef0ff","surface-container-high":"#e2e7ff","surface-bright":"#faf8ff","on-error-container":"#93000a","on-primary-fixed":"#001e2f","error":"#ba1a1a","primary-container":"#0ea5e9","on-primary":"#ffffff","secondary-fixed-dim":"#4edea3","inverse-surface":"#283044","surface-tint":"#006591","surface-dim":"#d2d9f4","on-secondary-container":"#00714d","primary-fixed":"#c9e6ff","outline":"#6e7881","on-secondary-fixed":"#002113","on-secondary-fixed-variant":"#005236","on-secondary":"#ffffff","tertiary-fixed-dim":"#ffb95f","surface-container-lowest":"#ffffff","on-background":"#131b2e","error-container":"#ffdad6","surface-container-low":"#f2f3ff","primary":"#006591","surface-variant":"#dae2fd","outline-variant":"#bec8d2","secondary":"#006c49","tertiary-fixed":"#ffddb8","on-surface-variant":"#3e4850","on-primary-fixed-variant":"#004c6e","on-tertiary-fixed":"#2a1700","secondary-fixed":"#6ffbbe","on-surface":"#131b2e","on-tertiary-fixed-variant":"#653e00","background":"#faf8ff","secondary-container":"#6cf8bb","surface-container-highest":"#dae2fd","on-primary-container":"#003751","tertiary-container":"#d88a00","on-error":"#ffffff","primary-fixed-dim":"#89ceff","on-tertiary":"#ffffff","surface":"#faf8ff","surface-container":"#eaedff","inverse-primary":"#89ceff","on-tertiary-container":"#4a2c00"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.5rem","margin":"2rem","space-xs":"0.25rem","space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.5rem","space-md":"1rem"},"fontFamily":{"label-sm":["Inter"],"body-md":["Inter"],"body-sm":["Inter"],"label-lg":["Inter"],"title-lg":["Inter"],"headline-md":["Plus Jakarta Sans"],"title-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"label-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Inter"]},"fontSize":{"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.03em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"500"}],"title-lg":["18px",{"lineHeight":"26px","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/50"><div class="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between gap-space-md"><a class="flex items-center gap-space-sm" data-path="air-quality-dashboard" href="#"><img alt="SnapAeroAI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQBi1SE5rejdNxR13XCK9yufe9JFR-kJVqN7NzZvldBy_gdTFei9ek_IOLhSEzuAPptPSQgUuxCjMAQTMvsYwyHeh3Xy9aVZhb8dLUIjdu6oZ-ixjQk4LQvk0e3ChRgROldpCf11oBM9ONseEKEB0LGF_Z7IOD2YaZmy6FhsWgGbK9Hh8mymnwni7KzemNeRYPktNu4C2KUBBtG7dswG7KEhfqk6CVaVCZv_INgecD"/><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">SnapAero<span class="text-primary">AI</span></span></a><div class="flex items-center gap-space-sm"><button aria-label="Toggle History" class="md:hidden p-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">history</span></button><button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-label-lg text-label-lg transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">download</span><span>Install PWA</span></button></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto px-margin py-space-lg flex flex-col gap-space-lg">
+<!-- Outdoor Environment Banner -->
+<div class="w-full rounded-xl bg-surface-container-low p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[26px]">eco</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+              AQI 42 · Good
+            </span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">· Outdoor Sensor Grid</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">Safe to open windows for ventilation</span>
+</div>
+</div>
+<div class="flex items-center gap-space-lg self-stretch md:self-auto justify-between md:justify-end">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+<span>Chennai, India</span>
+</div>
+<div class="flex items-center gap-space-sm pl-space-md bg-surface-container rounded-lg py-1.5 px-space-md">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-primary">thermostat</span>
+<span>29°C</span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span>
+<span>64% RH</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Workspace Layout: 12 Column Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Column: Active Uploads & Neural Vision Stream (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Upload Control Card with Active Vision Telemetry State -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md relative overflow-hidden">
+<div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary-container/10 blur-3xl pointer-events-none"></div>
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Spatial Diagnostics</span>
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Multimodal computer vision pipeline active on 3 spatial zones</span>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-lg text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] animate-spin">cyclone</span>
+<span>Vision Model v4.2 · FP16 Realtime</span>
+</div>
+</div>
+<!-- Active Loading CTA Trigger Bar -->
+<div class="w-full p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-md shadow-inner">
+<div class="flex items-center gap-space-md w-full md:w-auto">
+<!-- Radial Pulsing Radar Indicator -->
+<div class="relative w-12 h-12 flex-shrink-0 flex items-center justify-center">
+<div class="absolute inset-0 rounded-full bg-secondary-container/60 animate-ping opacity-60"></div>
+<div class="absolute inset-1 rounded-full bg-primary/20 animate-pulse"></div>
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 48 48">
+<circle class="stroke-surface-container-high" cx="24" cy="24" fill="none" r="20" stroke-width="4"></circle>
+<circle class="stroke-primary transition-all duration-700 ease-out" cx="24" cy="24" fill="none" r="20" stroke-dasharray="125.6" stroke-dashoffset="40.1" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="material-symbols-outlined absolute text-[20px] text-primary">biotech</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface font-semibold tracking-tight">Analyzing Vision Telemetry</span>
+<span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold animate-pulse">68%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Mapping thermal gradients, particle traps, and convective drift</span>
+</div>
+</div>
+<!-- Action Status Pill Button -->
+<button class="w-full md:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-space-xs font-label-lg text-label-lg cursor-not-allowed" disabled="">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+<span>Processing Ingest...</span>
+</button>
+</div>
+<!-- 3 Room Photos with Active AI Computer Vision Detection Overlays -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-space-xs">
+<!-- Angle 1: Kitchen Sink -->
+<div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-md group">
+<img class="w-full h-full object-cover" data-alt="Modern clean kitchen sink corner with stainless steel faucet, subway tiles, and subtle dampness around silicone perimeter. Contemporary interior lighting with cool morning sun flare." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANx8s9xTZ9vBrf6LWiwMY2tEWEkfqN8_GouDvKSOxLq_qrbaJJXp3XLyfqydshmKTDO__XXHe92grCVsjgRc-0gLHaw6EIeNXNkldgCfX-LsDNu-bpzPuaDCicUE1eYCHq8R1kiWPY-Wvy-Weyj6_u3Sov_iu9Sr4gSosgw5_vZqnU9VZbQBXsE_zDp4uQ3MarTB-eZ_cpiQNBwReG7YIpTo1s1Bq7IYeseJyrxYl7"/>
+<!-- Subtle Holographic Grid Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent"></div>
+<!-- Scanning Laser Beam Animation -->
+<div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-90 animate-bounce top-1/3 shadow-[0_0_12px_rgba(14,165,233,0.9)]"></div>
+<!-- Computer Vision Bounding Box: Moisture / VOC -->
+<div class="absolute top-1/4 left-1/4 w-1/2 h-1/2 rounded border-2 border-dashed border-error/90 bg-error/10 p-1 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="w-2 h-2 border-t-2 border-l-2 border-error"></span>
+<span class="w-2 h-2 border-t-2 border-r-2 border-error"></span>
+</div>
+<!-- Crosshair -->
+<div class="self-center flex items-center justify-center text-error opacity-75">
+<span class="material-symbols-outlined text-[16px]">filter_center_focus</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="w-2 h-2 border-b-2 border-l-2 border-error"></span>
+<span class="w-2 h-2 border-b-2 border-r-2 border-error"></span>
+</div>
+</div>
+<!-- Tag Pill -->
+<div class="absolute top-2 left-2 z-10">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm shadow-md">
+<span class="material-symbols-outlined text-[12px]">warning</span>
+                  Moisture &amp; VOC [94% conf]
+                </span>
+</div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary font-label-sm text-label-sm z-10">
+<span class="font-medium bg-inverse-surface/60 backdrop-blur-md px-2 py-0.5 rounded">Zone 01 · Kitchen Sink</span>
+<span class="tabular-nums opacity-90">Cam #A1</span>
+</div>
+</div>
+<!-- Angle 2: Bedroom Floor & Rug -->
+<div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-md group">
+<img class="w-full h-full object-cover" data-alt="Scandinavian bedroom interior close-up shot focused on a textured wool floor rug next to wooden bedside drawer, soft ambient afternoon light, fine details." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAE_AXwmerEtPuoSRDf1o-VRmDRxp2A7WyN3ZkQdpR-3Ay-HvJ31OK1ojKiVpTwoD80jP35ISE5Vk3EakjNyhhtjS9LMK-SA60Cr5qTu2dNU6viaTlHchSBT_N8II5OmwuU0tszISY0tHtXZ_eGLzsF6rtUxLtnxkICUcJdWp07O7ZQFRzCsWg_3lV36e5H40E3sFadZ8Z1RygWPNQepeSYA2thUu9WkqNRYl-VXw5"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent"></div>
+<!-- Scanning Laser Beam -->
+<div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-tertiary-container to-transparent opacity-90 animate-pulse top-2/3 shadow-[0_0_12px_rgba(216,138,0,0.9)]"></div>
+<!-- Computer Vision Bounding Box: Dust Cluster -->
+<div class="absolute bottom-8 right-6 w-36 h-24 rounded border-2 border-dashed border-tertiary-container/90 bg-tertiary-container/10 p-1 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="w-2 h-2 border-t-2 border-l-2 border-tertiary-container"></span>
+<span class="w-2 h-2 border-t-2 border-r-2 border-tertiary-container"></span>
+</div>
+<div class="self-center flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[16px]">all_out</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="w-2 h-2 border-b-2 border-l-2 border-tertiary-container"></span>
+<span class="w-2 h-2 border-b-2 border-r-2 border-tertiary-container"></span>
+</div>
+</div>
+<!-- Tag Pill -->
+<div class="absolute top-2 left-2 z-10">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm shadow-md">
+<span class="material-symbols-outlined text-[12px]">grain</span>
+                  Fabric dust cluster identified
+                </span>
+</div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary font-label-sm text-label-sm z-10">
+<span class="font-medium bg-inverse-surface/60 backdrop-blur-md px-2 py-0.5 rounded">Zone 02 · Bedroom Floor</span>
+<span class="tabular-nums opacity-90">Cam #B4</span>
+</div>
+</div>
+<!-- Angle 3: Desk & Pedestal Fan -->
+<div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-md group">
+<img class="w-full h-full object-cover" data-alt="Home office workstation corner with minimalist oak desk, monitor setup, and oscillating tower fan standing near room corner, architectural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAb4FnwFVDIx_tabm2pLOgd1ThZPS2pdBjY0_8Q3gd5eKIQw0FuXqZPQGzvrHeQx53fMBJcQBbodoM9oRyw2CJn2fPGjbJLym8Fw3aHNrnVLzP_CMZCq3WC-AiyuTYqD7NuE-uNiXJAl-tu86-t9AsjdXkS1twZlI1rKZIDWXd8BGBtCLEDRHypCtWgzhDaJ2ZTN3EC1twv5nCzCovh7-BKBF_Sr10c0hM1mB1J_OL"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent"></div>
+<!-- Scanning Crosshair Overlay -->
+<div class="absolute top-8 left-8 w-28 h-28 rounded-full border border-primary/70 bg-primary/10 flex items-center justify-center animate-spin" style="animation-duration: 12s;">
+<div class="w-full h-0.5 bg-primary/40"></div>
+<div class="h-full w-0.5 bg-primary/40 absolute"></div>
+</div>
+<!-- Tag Pill -->
+<div class="absolute top-2 left-2 z-10">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-md">
+<span class="material-symbols-outlined text-[12px]">air</span>
+                  Airflow stagnation point
+                </span>
+</div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary font-label-sm text-label-sm z-10">
+<span class="font-medium bg-inverse-surface/60 backdrop-blur-md px-2 py-0.5 rounded">Zone 03 · Desk &amp; Fan</span>
+<span class="tabular-nums opacity-90">Cam #C2</span>
+</div>
+</div>
+</div>
+<!-- Micro Metas -->
+<div class="flex flex-wrap items-center justify-between pt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                PM2.5 Calibration: Active
+              </span>
+<span>·</span>
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Optical Distortion: Corrected
+              </span>
+</div>
+<span class="tabular-nums text-outline">LATENCY: 84ms · RES: 2048x1536</span>
+</div>
+</div>
+<!-- Section 2: Diagnosis & Neural Net Processing Shimmer Card -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">cognition</span>
+</div>
+<div>
+<span class="font-title-lg text-title-lg text-on-surface">Neural Net Diagnostic Engine</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time room environmental health evaluation</p>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+              Step 3 of 4 Running
+            </span>
+</div>
+<!-- Animated Analyzing Banner with Progress Checklist -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-md">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface">
+<span class="font-semibold text-primary">Deep Spatial Reasoning Pipeline</span>
+<span class="font-bold tabular-nums">74% Total Progress</span>
+</div>
+<!-- Shimmering Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden relative">
+<div class="h-full bg-gradient-to-r from-primary via-secondary to-primary-container w-3/4 rounded-full relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_1.8s_infinite]"></div>
+</div>
+</div>
+</div>
+<!-- Pipeline Execution Steps -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs">
+<!-- Step 1: Completed -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest shadow-sm">
+<span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">
+                  ✓
+                </span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Photos ingested &amp; registered</span>
+<span class="font-body-sm text-body-sm text-secondary">3 angles aligned to floorplan</span>
+</div>
+</div>
+<!-- Step 2: Completed -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest shadow-sm">
+<span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">
+                  ✓
+                </span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Dust &amp; surface analysis</span>
+<span class="font-body-sm text-body-sm text-secondary">Identified micro-particulates</span>
+</div>
+</div>
+<!-- Step 3: Active Spin -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-highest shadow-sm">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs animate-spin">
+                  ⟳
+                </span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-primary font-semibold truncate">VOC &amp; ventilation modeling</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant animate-pulse">Correlating with outdoor AQI...</span>
+</div>
+</div>
+<!-- Step 4: Pending -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container opacity-60">
+<span class="w-6 h-6 rounded-full bg-surface text-on-surface-variant flex items-center justify-center text-xs font-semibold">
+                  ○
+                </span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-medium truncate">Actionable checklist output</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prioritized remediation plan</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Glowing Skeleton Placeholder for Pending Diagnosis Details -->
+<div class="space-y-3 pt-space-xs">
+<div class="h-4 w-1/3 bg-surface-container-high rounded animate-pulse"></div>
+<div class="grid grid-cols-3 gap-space-md">
+<div class="h-20 bg-surface-container-low rounded-xl animate-pulse p-space-sm flex flex-col justify-between">
+<div class="h-3 w-1/2 bg-surface-container-high rounded"></div>
+<div class="h-6 w-3/4 bg-surface-container-high rounded"></div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-xl animate-pulse p-space-sm flex flex-col justify-between">
+<div class="h-3 w-1/2 bg-surface-container-high rounded"></div>
+<div class="h-6 w-3/4 bg-surface-container-high rounded"></div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-xl animate-pulse p-space-sm flex flex-col justify-between">
+<div class="h-3 w-1/2 bg-surface-container-high rounded"></div>
+<div class="h-6 w-3/4 bg-surface-container-high rounded"></div>
+</div>
+</div>
+<div class="h-10 w-full bg-surface-container-low rounded-lg animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Right Column: Date-wise History Panel (4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">history</span>
+<span class="font-title-lg text-title-lg text-on-surface">Inspection History</span>
+</div>
+<button class="text-primary hover:text-on-primary-container font-label-md text-label-md transition-colors">
+              View All (28)
+            </button>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Archived vision telemetry and spatial diagnostics reports</span>
+<!-- Historical Timeline Entries -->
+<div class="flex flex-col gap-space-sm">
+<!-- Item 1: Yesterday -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col gap-space-xs group cursor-pointer shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Yesterday, 18:42</span>
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">
+                  Score 89 · Optimal
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Living Room &amp; Master Suite</span>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+                  HEPA filter cycle ran
+                </span>
+<span class="tabular-nums">AQI 28</span>
+</div>
+</div>
+<!-- Item 2: Nov 12 -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col gap-space-xs group cursor-pointer shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Nov 12, 11:15</span>
+<span class="px-space-xs py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-medium">
+                  Score 64 · Moderate
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kitchen &amp; Utility Corridor</span>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1">
+<span class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                  High cooking particulate peak
+                </span>
+<span class="tabular-nums">AQI 82</span>
+</div>
+</div>
+<!-- Item 3: Nov 09 -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col gap-space-xs group cursor-pointer shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Nov 09, 09:30</span>
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">
+                  Score 92 · Pristine
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Whole-Home Calibration Ingest</span>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1">
+<span class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                  Natural cross-breeze validated
+                </span>
+<span class="tabular-nums">AQI 19</span>
+</div>
+</div>
+<!-- Item 4: Nov 04 -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col gap-space-xs group cursor-pointer shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Nov 04, 16:20</span>
+<span class="px-space-xs py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-medium">
+                  Score 45 · Poor
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Basement Storage &amp; Laundry</span>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1">
+<span class="flex items-center gap-1 text-error">
+<span class="material-symbols-outlined text-[14px]">water_damage</span>
+                  Humidity 81% &amp; Mold Risk
+                </span>
+<span class="tabular-nums">AQI 114</span>
+</div>
+</div>
+</div>
+<!-- Ambient Hardware Quick Link -->
+<div class="mt-space-xs p-space-md rounded-xl bg-surface-container-high/60 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">sensors</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">SnapAero Sentry Pods</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">3 connected · Mesh OK</span>
+</div>
+</div>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</div>
+<!-- Telemetry Summary Mini-Card -->
+<div class="rounded-xl bg-primary text-on-primary p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm uppercase tracking-wider opacity-80">Telemetry Correlation</span>
+<span class="material-symbols-outlined text-[20px] opacity-80">insights</span>
+</div>
+<div class="py-space-md z-10">
+<span class="font-headline-md text-headline-md">High Indoor Purity</span>
+<p class="font-body-sm text-body-sm opacity-90 mt-1">Cross-referencing indoor volatile metrics against outdoor Chennai air dynamics. Estimated safe window duration: 4.5 hours.</p>
+</div>
+<div class="flex items-center gap-2 z-10 pt-space-xs font-label-sm text-label-sm font-semibold opacity-90">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed"></span>
+<span>Real-time predictive sync live</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main><footer class="w-full bg-surface-container-low border-t border-outline-variant/40 py-space-lg"><div class="max-w-7xl mx-auto px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-body-sm text-body-sm"><span>© 2025 SnapAeroAI. Clean Air Intelligence.</span><span>Real-time indoor air quality telemetry</span></div></footer></body></html>
