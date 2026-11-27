@@ -16,7 +16,11 @@ import {
   setPreference,
   toggleTaskInScan,
 } from "@/lib/db";
-import type { AqiData, RoomPhoto, RoomScan } from "@/lib/types";
+import { compressPhoto } from "@/lib/imageUtils";
+import { formatScanDate } from "@/lib/dateUtils";
+import type { AnalysisResult, AqiData, PendingPhoto, RoomScan } from "@/lib/types";
+
+const MAX_PHOTOS = 5;
 
 const DEFAULT_AQI: AqiData = {
   aqi: 42,
@@ -26,19 +30,11 @@ const DEFAULT_AQI: AqiData = {
   fetchStatus: "idle",
 };
 
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function HomePage() {
   const [scans, setScans] = useState<RoomScan[]>([]);
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<RoomPhoto[]>([]);
+  const [photos, setPhotos] = useState<PendingPhoto[]>([]);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [previewHighAqi, setPreviewHighAqi] = useState(false);
   const [aqiData, setAqiData] = useState<AqiData>(DEFAULT_AQI);
@@ -137,88 +133,86 @@ export default function HomePage() {
   };
 
   const handleAddPhotos = async (fileList: FileList) => {
-    const remaining = 5 - photos.length;
-    if (remaining <= 0) return;
-    const files = Array.from(fileList).slice(0, remaining);
-    const newPhotos: RoomPhoto[] = await Promise.all(
-      files.map(async (file, idx) => ({
-        id: `${Date.now()}-${idx}`,
-        name: file.name,
-        label: file.name.replace(/\.[^/.]+$/, "").slice(0, 22) || `Room Photo ${photos.length + idx + 1}`,
-        dataUrl: await readFileAsDataUrl(file),
-      }))
+    if (isAnalyzing) return;
+    const all = Array.from(fileList);
+    const remaining = MAX_PHOTOS - photos.length;
+    const files = all.slice(0, Math.max(0, remaining));
+    setUploadError(
+      all.length > files.length ? `You can add up to ${MAX_PHOTOS} photos per scan.` : null
     );
-    setPhotos((prev) => [...prev, ...newPhotos]);
+
+    const results = await Promise.allSettled(
+      files.map(async (file): Promise<PendingPhoto> => {
+        const { upload, thumbnail } = await compressPhoto(file);
+        return {
+          id: crypto.randomUUID(),
+          name: file.name,
+          label: file.name.replace(/\.[^/.]+$/, "").slice(0, 22) || "Room Photo",
+          dataUrl: thumbnail,
+          upload,
+        };
+      })
+    );
+    const added = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (added.length < files.length) {
+      setUploadError("Some files could not be read. Use JPEG, PNG or WebP images.");
+    }
+    // Slice again: another drop may have landed while these were compressing
+    setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
   };
 
   const handleRemovePhoto = (id: string) => {
     setPhotos((prev) => prev.filter((p) => p.id !== id));
+    setUploadError(null);
   };
 
   const handleAnalyze = async () => {
     if (photos.length === 0 || isAnalyzing) return;
     setIsAnalyzing(true);
+    setUploadError(null);
     setMobileTab("dashboard");
 
-    await new Promise((r) => setTimeout(r, 900));
+    try {
+      const form = new FormData();
+      photos.forEach((p, i) => form.append("photos", p.upload, `photo-${i + 1}.jpg`));
+      form.append("roomName", roomName);
+      // Only send a live reading, never the placeholder default
+      if (previewHighAqi) form.append("outdoorAqi", "165");
+      else if (aqiData.fetchStatus === "ok") form.append("outdoorAqi", String(aqiData.aqi));
 
-    const now = Date.now();
-    const score = Math.min(92, Math.max(48, 52 + photos.length * 6));
-    const newScan: RoomScan = {
-      id: `scan-${now}`,
-      dateLabel: "Today",
-      createdAt: now,
-      roomName,
-      score,
-      potentialScore: Math.min(98, score + 24),
-      statusLabel: score >= 75 ? "Good" : "Needs Attention",
-      diagnosisTitle:
-        score >= 75
-          ? "Optimal Air & Surface Hygiene"
-          : "Needs Attention: Dust & Odor Traps Detected",
-      diagnosisSummary: `Analyzed ${photos.length} photo${photos.length > 1 ? "s" : ""} in ${roomName}. Detected localized moisture and fine dust accumulation near corners and vents.`,
-      photos,
-      tasks: [
-        {
-          id: `t-${now}-1`,
-          title: "Wash damp dishes & wipe sink basin",
-          detail: "Moisture & bacteria trigger VOCs",
-          duration: "~15m",
-          priority: "High",
-          completed: false,
-        },
-        {
-          id: `t-${now}-2`,
-          title: "Pick up textiles & clutter from floor",
-          detail: "Traps dust mites & restricts airflow",
-          duration: "~10m",
-          priority: "Medium",
-          completed: false,
-        },
-        {
-          id: `t-${now}-3`,
-          title: "Wipe dusty fan blades & air vents",
-          detail: "Restores laminar clean circulation",
-          duration: "~5m",
-          priority: "Low",
-          completed: false,
-        },
-        {
-          id: `t-${now}-4`,
-          title: "Open window for 15 mins cross-ventilation",
-          detail: "Accelerates indoor air flush",
-          duration: "~15m",
-          priority: "Medium",
-          completed: false,
-        },
-      ],
-    };
+      const res = await fetch("/api/analyze", { method: "POST", body: form });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) {
+        throw new Error(json?.error ?? "Analysis failed. Please try again.");
+      }
+      const result = json as AnalysisResult;
 
-    await saveScan(newScan);
-    setScans((prev) => [newScan, ...prev]);
-    setActiveScanId(newScan.id);
-    setPhotos([]);
-    setIsAnalyzing(false);
+      const id = crypto.randomUUID();
+      const newScan: RoomScan = {
+        ...result,
+        id,
+        createdAt: Date.now(),
+        roomName,
+        photos: photos.map(({ id, name, label, dataUrl }) => ({ id, name, label, dataUrl })),
+        tasks: result.tasks.map((t, i) => ({ ...t, id: `${id}-${i}`, completed: false })),
+      };
+
+      await saveScan(newScan);
+      setScans((prev) => [newScan, ...prev]);
+      setActiveScanId(newScan.id);
+      setPhotos([]);
+    } catch (err) {
+      // Photos stay selected so the user can retry
+      setUploadError(
+        err instanceof TypeError
+          ? "Network error. Check your connection and try again."
+          : err instanceof Error
+            ? err.message
+            : "Analysis failed. Please try again."
+      );
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handleToggleTask = async (taskId: string) => {
@@ -320,6 +314,7 @@ export default function HomePage() {
                 onRemovePhoto={handleRemovePhoto}
                 onAnalyze={handleAnalyze}
                 isAnalyzing={isAnalyzing}
+                error={uploadError}
               />
             </div>
 
@@ -348,7 +343,7 @@ export default function HomePage() {
                       Recent Trend
                     </p>
                     <p className="text-xs font-semibold text-[#131b2e] tabular-nums">
-                      {scans[0].dateLabel} {scans[0].score}/100 · {scans.length} saved scan{scans.length > 1 ? "s" : ""}
+                      {formatScanDate(scans[0].createdAt)} {scans[0].score}/100 · {scans.length} saved scan{scans.length > 1 ? "s" : ""}
                     </p>
                   </div>
                 </div>

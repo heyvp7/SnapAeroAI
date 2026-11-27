@@ -10,6 +10,7 @@ interface PhotoUploaderProps {
   onRemovePhoto: (id: string) => void;
   onAnalyze: () => void;
   isAnalyzing: boolean;
+  error: string | null;
 }
 
 export function PhotoUploader({
@@ -18,6 +19,7 @@ export function PhotoUploader({
   onRemovePhoto,
   onAnalyze,
   isAnalyzing,
+  error,
 }: PhotoUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -58,7 +60,10 @@ export function PhotoUploader({
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
         }}
         className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition ${
           isDragging
@@ -81,6 +86,9 @@ export function PhotoUploader({
           accept="image/*"
           multiple
           className="hidden"
+          // The input lives inside the drop zone: without this, its click bubbles
+          // back to the zone's onClick, re-triggering the picker and cancelling it
+          onClick={(e) => e.stopPropagation()}
           onChange={(e) => {
             if (e.target.files?.length) {
               onAddPhotos(e.target.files);
@@ -111,6 +119,7 @@ export function PhotoUploader({
               <button
                 type="button"
                 aria-label={`Remove ${photo.label}`}
+                disabled={isAnalyzing}
                 onClick={(e) => {
                   e.stopPropagation();
                   onRemovePhoto(photo.id);
@@ -125,6 +134,12 @@ export function PhotoUploader({
             </div>
           ))}
         </div>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-3 text-xs font-medium text-[#93000a]">
+          {error}
+        </p>
       )}
 
       {/* Analyze CTA */}

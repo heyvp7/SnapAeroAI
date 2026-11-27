@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar, Trash2 } from "lucide-react";
+import { formatScanDate, formatScanTime } from "@/lib/dateUtils";
 import type { RoomScan } from "@/lib/types";
 
 interface HistoryTimelineProps {
@@ -62,7 +63,10 @@ export function HistoryTimeline({
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#131b2e]">
-                      {scan.dateLabel}
+                      {formatScanDate(scan.createdAt)}
+                      <span className="ml-1.5 text-xs font-normal text-[#64748b]">
+                        {formatScanTime(scan.createdAt)}
+                      </span>
                     </p>
                     <p className="text-xs text-[#64748b] tabular-nums">
                       {doneCount}/{scan.tasks.length} tasks done · {scan.roomName}
@@ -82,7 +86,7 @@ export function HistoryTimeline({
 
                 <button
                   type="button"
-                  aria-label={`Delete ${scan.dateLabel} scan`}
+                  aria-label={`Delete ${formatScanDate(scan.createdAt)} scan`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onDeleteScan(scan.id);

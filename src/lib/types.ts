@@ -20,7 +20,6 @@ export interface RoomPhoto {
 
 export interface RoomScan {
   id: string;
-  dateLabel: string; // e.g. "Today", "Yesterday", "Nov 25"
   createdAt: number;
   roomName: string;
   score: number;
@@ -30,6 +29,22 @@ export interface RoomScan {
   diagnosisSummary: string;
   photos: RoomPhoto[];
   tasks: ChecklistTask[];
+}
+
+/** A photo awaiting analysis. `upload` is sent to the server and never persisted. */
+export interface PendingPhoto extends RoomPhoto {
+  upload: Blob;
+}
+
+export type AnalysisTask = Pick<ChecklistTask, "title" | "detail" | "duration" | "priority">;
+
+/** Response body of POST /api/analyze */
+export interface AnalysisResult
+  extends Pick<
+    RoomScan,
+    "score" | "potentialScore" | "statusLabel" | "diagnosisTitle" | "diagnosisSummary"
+  > {
+  tasks: AnalysisTask[];
 }
 
 export interface AqiData {
