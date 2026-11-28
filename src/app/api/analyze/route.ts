@@ -3,7 +3,7 @@ import {
   analyzeRoomWithGemini,
   GeminiConfigError,
 } from "@/lib/server/geminiAnalyzer";
-import { MAX_PHOTOS } from "@/lib/types";
+import { MAX_PHOTOS, isHousehold, isTravel } from "@/lib/types";
 
 // Keeps the whole request well under Vercel's 4.5 MB function body limit
 const MAX_PHOTO_BYTES = 800 * 1024;
@@ -42,6 +42,12 @@ export async function POST(request: NextRequest) {
   const aqiRaw = form.get("outdoorAqi");
   const aqi = typeof aqiRaw === "string" && aqiRaw !== "" ? Number(aqiRaw) : NaN;
 
+  // Only listed values are accepted; anything else is ignored, never passed on
+  const householdRaw = form.get("household");
+  const travelRaw = form.get("travel");
+  const household = isHousehold(householdRaw) ? householdRaw : undefined;
+  const travel = isTravel(travelRaw) ? travelRaw : undefined;
+
   const validPhotos = photos as File[];
   const encodedPhotos = await Promise.all(
     validPhotos.map(async (file) => ({
@@ -55,6 +61,8 @@ export async function POST(request: NextRequest) {
       photos: encodedPhotos,
       roomName,
       outdoorAqi: Number.isFinite(aqi) ? aqi : null,
+      household,
+      travel,
     });
     return NextResponse.json(result);
   } catch (err) {

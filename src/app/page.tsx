@@ -8,17 +8,21 @@ import { DiagnosisCard } from "@/components/DiagnosisCard";
 import { PriorityChecklist } from "@/components/PriorityChecklist";
 import { HistoryTimeline } from "@/components/HistoryTimeline";
 import { MobileBottomNav, type MobileTab } from "@/components/MobileBottomNav";
+import { OnboardingDialog, type AqiResponse } from "@/components/OnboardingDialog";
 import {
   deleteScan,
   getAllScans,
   getPreference,
+  getProfile,
+  markOnboardingSeen,
+  saveProfile,
   saveScan,
   setPreference,
   toggleTaskInScan,
 } from "@/lib/db";
 import { compressPhoto } from "@/lib/imageUtils";
 import { formatScanDate } from "@/lib/dateUtils";
-import { MAX_PHOTOS, type AnalysisResult, type AqiData, type PendingPhoto, type RoomScan } from "@/lib/types";
+import { MAX_PHOTOS, type AnalysisResult, type AqiData, type PendingPhoto, type RoomScan, type UserProfile } from "@/lib/types";
 
 const DEFAULT_AQI: AqiData = {
   aqi: 42,
@@ -39,6 +43,26 @@ export default function HomePage() {
   const [roomName, setRoomName] = useState("Living Room");
   const [mobileTab, setMobileTab] = useState<MobileTab>("dashboard");
   const [dbLoaded, setDbLoaded] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>({});
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  const applyAqi = useCallback((json: AqiResponse) => {
+    const j = json as unknown as AqiData;
+    setAqiData({
+      aqi: j.aqi,
+      city: j.city,
+      tempC: j.tempC,
+      humidity: j.humidity,
+      pm2_5: j.pm2_5,
+      pm10: j.pm10,
+      canOpenWindows: j.canOpenWindows,
+      category: j.category,
+      ventilationAdvice: j.ventilationAdvice,
+      lat: j.lat,
+      lon: j.lon,
+      fetchStatus: "ok",
+    });
+  }, []);
 
   // ── Live AQI fetch ──────────────────────────────────────────────────────────
   const fetchAqi = useCallback(
@@ -59,20 +83,8 @@ export default function HomePage() {
           }));
           return;
         }
-        setAqiData({
-          aqi: json.aqi,
-          city: json.city,
-          tempC: json.tempC,
-          humidity: json.humidity,
-          pm2_5: json.pm2_5,
-          pm10: json.pm10,
-          canOpenWindows: json.canOpenWindows,
-          category: json.category,
-          ventilationAdvice: json.ventilationAdvice,
-          lat: json.lat,
-          lon: json.lon,
-          fetchStatus: "ok",
-        });
+        applyAqi(json);
+        setProfile((prev) => ({ ...prev, city: json.city }));
         await setPreference("city", json.city);
       } catch {
         setAqiData((prev) => ({
@@ -82,13 +94,23 @@ export default function HomePage() {
         }));
       }
     },
-    []
+    [applyAqi]
   );
 
   // Load persisted scans & preferences from IndexedDB on mount
   useEffect(() => {
     let mounted = true;
     async function hydrate() {
+      // Read the profile first so the popup never flashes for returning users.
+      // If IndexedDB is unavailable, skip the popup and let the app run.
+      try {
+        const saved = await getProfile();
+        if (!mounted) return;
+        setProfile({ city: saved.city, household: saved.household, travel: saved.travel });
+        if (!saved.onboardingSeen) setShowOnboarding(true);
+      } catch {
+        // IndexedDB unavailable
+      }
       const [savedScans, savedCity, savedRoom] = await Promise.all([
         getAllScans(),
         getPreference("city"),
@@ -123,6 +145,18 @@ export default function HomePage() {
     setAqiData((prev) => ({ ...prev, city }));
     await setPreference("city", city);
     await fetchAqi({ city });
+  };
+
+  const handleOnboardingSave = async (next: UserProfile, aqi: AqiResponse | null) => {
+    setShowOnboarding(false);
+    setProfile((prev) => ({ ...next, city: next.city ?? prev.city }));
+    if (aqi) applyAqi(aqi);
+    await saveProfile(next).catch(() => {});
+  };
+
+  const handleOnboardingSkip = async () => {
+    setShowOnboarding(false);
+    await markOnboardingSeen().catch(() => {});
   };
 
   const handleChangeRoom = async (room: string) => {
@@ -174,6 +208,9 @@ export default function HomePage() {
       const form = new FormData();
       photos.forEach((p, i) => form.append("photos", p.upload, `photo-${i + 1}.jpg`));
       form.append("roomName", roomName);
+      // Profile choices are optional; the server ignores anything not in the allowed lists
+      if (profile.household) form.append("household", profile.household);
+      if (profile.travel) form.append("travel", profile.travel);
       // Only send a live reading, never the placeholder default
       if (previewHighAqi) form.append("outdoorAqi", "165");
       else if (aqiData.fetchStatus === "ok") form.append("outdoorAqi", String(aqiData.aqi));
@@ -246,6 +283,7 @@ export default function HomePage() {
         onRequestAqi={fetchAqi}
         roomName={roomName}
         onChangeRoom={handleChangeRoom}
+        onEditProfile={() => setShowOnboarding(true)}
       />
 
       <main className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:py-7">
@@ -361,34 +399,17 @@ export default function HomePage() {
                 </h2>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="city-select" className="block text-xs font-medium text-[#3e4850]">
-                      City / Location
-                    </label>
-                    <select
-                      id="city-select"
-                      value={aqiData.city}
-                      onChange={(e) => fetchAqi({ city: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-3 text-base text-[#131b2e]"
+                    <p className="text-xs font-medium text-[#3e4850]">City, household and travel</p>
+                    <p className="mt-1 text-sm text-[#131b2e]">{aqiData.city}</p>
+                    <button
+                      type="button"
+                      onClick={() => setShowOnboarding(true)}
+                      className="mt-2 min-h-11 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 text-sm font-semibold text-[#006591]"
                     >
-                      {/* Live lookups return longer names than the presets below */}
-                      <option value={aqiData.city} hidden>{aqiData.city}</option>
-                      <option value="Chennai, India">Chennai, India</option>
-                      <option value="Bengaluru, India">Bengaluru, India</option>
-                      <option value="Mumbai, India">Mumbai, India</option>
-                      <option value="New Delhi, India">New Delhi, India</option>
-                      <option value="Hyderabad, India">Hyderabad, India</option>
-                      <option value="Kolkata, India">Kolkata, India</option>
-                    </select>
-                    {aqiData.fetchStatus === "loading" && (
-                      <p className="mt-1 text-xs text-[#006591]">Fetching live AQI…</p>
-                    )}
+                      Edit profile
+                    </button>
                     {aqiData.fetchStatus === "error" && aqiData.errorMessage && (
-                      <p className="mt-1 text-xs text-[#93000a]">{aqiData.errorMessage}</p>
-                    )}
-                    {aqiData.fetchStatus === "ok" && (
-                      <p className="mt-1 text-xs text-[#006c49]">
-                        Live AQI: {aqiData.aqi} · PM2.5 {aqiData.pm2_5} · PM10 {aqiData.pm10}
-                      </p>
+                      <p role="alert" className="mt-1 text-xs text-[#93000a]">{aqiData.errorMessage}</p>
                     )}
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3">
@@ -435,6 +456,13 @@ export default function HomePage() {
           </div>
         </div>
       </main>
+
+      <OnboardingDialog
+        open={showOnboarding}
+        initial={profile}
+        onSave={handleOnboardingSave}
+        onSkip={handleOnboardingSkip}
+      />
 
       <MobileBottomNav activeTab={mobileTab} onChangeTab={setMobileTab} />
     </div>

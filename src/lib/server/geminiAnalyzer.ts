@@ -1,7 +1,16 @@
 import "server-only";
 
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
-import type { AnalysisResult, AnalysisTask, RoomScan, TaskPriority } from "@/lib/types";
+import {
+  HOUSEHOLD_OPTIONS,
+  TRAVEL_OPTIONS,
+  type AnalysisResult,
+  type AnalysisTask,
+  type Household,
+  type RoomScan,
+  type TaskPriority,
+  type Travel,
+} from "@/lib/types";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
 
@@ -87,6 +96,9 @@ const SYSTEM_INSTRUCTION = [
   "- If outdoor AQI is unavailable, remind the user to check local outdoor AQI before opening windows.",
   "Be specific to what is actually visible in the photos. Do not invent objects that are not shown.",
   "Keep all titles, summaries, and task details concise, practical, and encouraging.",
+  "If a household profile is given, fit the tasks to who lives there (for example, gentler and safer steps when children or elderly people are at home).",
+  "Usual travel cannot be seen in the photos: include at most one task about travel, and only if a travel mode is given.",
+  "Do not invent measurements or numbers that were not provided, and do not claim these steps reduce city-wide smog; describe only the effect on this home and the people in it.",
 ].join("\n");
 
 const VALID_STATUS_LABELS: ReadonlyArray<RoomScan["statusLabel"]> = [
@@ -193,11 +205,40 @@ export class GeminiConfigError extends Error {
   }
 }
 
-export async function analyzeRoomWithGemini(input: {
+export interface AnalyzeInput {
   photos: Array<{ data: Buffer; mimeType: string }>;
   roomName: string;
   outdoorAqi: number | null;
-}): Promise<AnalysisResult> {
+  household?: Household;
+  travel?: Travel;
+}
+
+/**
+ * Builds the text part of the prompt. Household and travel are turned into our own
+ * fixed labels, so no free text from the profile ever reaches the model.
+ */
+export function buildUserPrompt(input: Omit<AnalyzeInput, "photos"> & { photoCount: number }): string {
+  const aqiContext =
+    input.outdoorAqi !== null
+      ? `Current Outdoor US AQI: ${input.outdoorAqi} (${input.outdoorAqi < 100 ? "acceptable for window ventilation" : "polluted — avoid opening windows"}).`
+      : "Current Outdoor US AQI: unavailable.";
+
+  const householdLabel = HOUSEHOLD_OPTIONS.find((o) => o.value === input.household)?.label;
+  const travelLabel = TRAVEL_OPTIONS.find((o) => o.value === input.travel)?.label;
+  const profileContext = [
+    householdLabel && `Household: ${householdLabel}.`,
+    travelLabel && `Usual travel: ${travelLabel}.`,
+  ].filter(Boolean);
+
+  return [
+    `Analyze these ${input.photoCount} photo(s) of "${input.roomName}".`,
+    aqiContext,
+    ...profileContext,
+    "Return a structured indoor air quality score, diagnosis, and prioritized cleanup/ventilation checklist.",
+  ].join(" ");
+}
+
+export async function analyzeRoomWithGemini(input: AnalyzeInput): Promise<AnalysisResult> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new GeminiConfigError("GEMINI_API_KEY is not configured on the server");
@@ -205,16 +246,7 @@ export async function analyzeRoomWithGemini(input: {
 
   const ai = new GoogleGenAI({ apiKey });
 
-  const aqiContext =
-    input.outdoorAqi !== null
-      ? `Current Outdoor US AQI: ${input.outdoorAqi} (${input.outdoorAqi < 100 ? "acceptable for window ventilation" : "polluted — avoid opening windows"}).`
-      : "Current Outdoor US AQI: unavailable.";
-
-  const userPrompt = [
-    `Analyze these ${input.photos.length} photo(s) of "${input.roomName}".`,
-    aqiContext,
-    "Return a structured indoor air quality score, diagnosis, and prioritized cleanup/ventilation checklist.",
-  ].join(" ");
+  const userPrompt = buildUserPrompt({ ...input, photoCount: input.photos.length });
 
   const imageParts = input.photos.map((photo) => ({
     inlineData: {

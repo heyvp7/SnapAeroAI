@@ -67,3 +67,35 @@ export interface AqiData {
   fetchStatus?: "idle" | "loading" | "ok" | "error";
   errorMessage?: string;
 }
+
+/** Household choices, shared by the onboarding popup and /api/analyze. */
+export const HOUSEHOLD_OPTIONS = [
+  { value: "family", label: "Family with kids/elderly" },
+  { value: "shared", label: "Shared flat / bachelors" },
+  { value: "other", label: "Other" },
+] as const;
+
+/** Usual travel choices, shared by the onboarding popup and /api/analyze. */
+export const TRAVEL_OPTIONS = [
+  { value: "private", label: "Bike/Car" },
+  { value: "public", label: "Public transport" },
+  { value: "active", label: "Walk/Cycle" },
+] as const;
+
+export type Household = (typeof HOUSEHOLD_OPTIONS)[number]["value"];
+export type Travel = (typeof TRAVEL_OPTIONS)[number]["value"];
+
+export function isHousehold(value: unknown): value is Household {
+  return HOUSEHOLD_OPTIONS.some((o) => o.value === value);
+}
+
+export function isTravel(value: unknown): value is Travel {
+  return TRAVEL_OPTIONS.some((o) => o.value === value);
+}
+
+/** Household profile saved on the device. Every field is optional. */
+export interface UserProfile {
+  city?: string;
+  household?: Household;
+  travel?: Travel;
+}

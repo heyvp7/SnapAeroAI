@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   AlertTriangle,
   Loader2,
+  UserRound,
 } from "lucide-react";
 import type { AqiData } from "@/lib/types";
 
@@ -25,6 +26,8 @@ interface TopBarProps {
   onChangeRoom: (room: string) => void;
   onInstallPwa?: () => void;
   canInstallPwa?: boolean;
+  /** Reopens the onboarding popup with saved values */
+  onEditProfile: () => void;
 }
 
 const ROOMS = ["Living Room", "Bedroom", "Kitchen", "Home Office"];
@@ -37,6 +40,7 @@ export function TopBar({
   roomName,
   onChangeRoom,
   onInstallPwa,
+  onEditProfile,
 }: TopBarProps) {
   const effectiveAqi = previewHighAqi ? 165 : aqiData.aqi;
   const isHighAqi = effectiveAqi >= 150;
@@ -100,6 +104,15 @@ export function TopBar({
           </span>
         </div>
 
+        <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#e2e8f0] bg-white px-3.5 text-xs font-medium text-[#131b2e] transition hover:bg-[#f2f3ff]"
+        >
+          <UserRound className="h-3.5 w-3.5 text-[#006591]" aria-hidden />
+          Edit profile
+        </button>
         {onInstallPwa && (
           <button
             type="button"
@@ -110,6 +123,7 @@ export function TopBar({
             Install PWA
           </button>
         )}
+        </div>
       </div>
 
       {/* ═══════════════════════════ Desktop Sub-bar: AQI ══════════════════════════════ */}

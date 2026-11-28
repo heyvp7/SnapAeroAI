@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { RoomScan } from "./types";
+import { isHousehold, isTravel, type RoomScan, type UserProfile } from "./types";
 
 interface SnapAeroDB extends DBSchema {
   scans: {
@@ -91,4 +91,47 @@ export async function setPreference(key: string, value: string): Promise<void> {
   if (!db) return;
   const database = await db;
   await database.put("preferences", { key, value });
+}
+
+// ─── Household profile (stored as rows in the `preferences` store) ───────────
+
+const ONBOARDING_SEEN_KEY = "onboardingSeen";
+
+export async function getProfile(): Promise<UserProfile & { onboardingSeen: boolean }> {
+  const [city, household, travel, seen] = await Promise.all([
+    getPreference("city"),
+    getPreference("household"),
+    getPreference("travel"),
+    getPreference(ONBOARDING_SEEN_KEY),
+  ]);
+  return {
+    city: city ?? undefined,
+    household: isHousehold(household) ? household : undefined,
+    travel: isTravel(travel) ? travel : undefined,
+    onboardingSeen: seen === "true",
+  };
+}
+
+/** Saves the given fields (an empty field clears the saved value) and marks onboarding as seen. */
+export async function saveProfile(profile: UserProfile): Promise<void> {
+  const db = getDb();
+  if (!db) return;
+  const database = await db;
+  const tx = database.transaction("preferences", "readwrite");
+  const rows: Array<[string, string | undefined]> = [
+    ["household", profile.household],
+    ["travel", profile.travel],
+  ];
+  if (profile.city) rows.push(["city", profile.city]);
+  for (const [key, value] of rows) {
+    if (value) tx.store.put({ key, value });
+    else tx.store.delete(key);
+  }
+  tx.store.put({ key: ONBOARDING_SEEN_KEY, value: "true" });
+  await tx.done;
+}
+
+/** Remembers that the user skipped onboarding, so it does not reappear. */
+export async function markOnboardingSeen(): Promise<void> {
+  await setPreference(ONBOARDING_SEEN_KEY, "true");
 }
