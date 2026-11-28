@@ -105,3 +105,4 @@ Moved into scope by the owner after Phase 1.
 - Tests deferred along with step 5.
 - Travel "Bike/Car" split into Motorbike/Scooter and Car (owner decision). A saved old "Bike/Car" answer is dropped and the popup is shown once more.
 - The card's system instruction follows the owner-supplied rules. The prompt sends fixed codes (for example `PUBLIC_TRANSPORT`, `UNKNOWN`), defined next to the labels in `src/lib/types.ts`.
+- Models (owner decision, overrides "leave the Gemini model name"): photo analysis tries `gemini-4-hydrogen`, then `gemini-3.8-flash`, then `gemini-3.6-flash`. The Smog Action card tries `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, and shows "check back later" if all fail.

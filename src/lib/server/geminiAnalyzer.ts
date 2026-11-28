@@ -12,7 +12,11 @@ import {
   type Travel,
 } from "@/lib/types";
 
-const GEMINI_MODEL = "gemini-3.8-flash";
+/**
+ * Photo analysis models, tried in this order until one answers (for example when a
+ * model returns 503 "high demand"). All accept image input.
+ */
+const GEMINI_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"] as const;
 
 const ANALYSIS_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,
@@ -255,33 +259,33 @@ export async function analyzeRoomWithGemini(input: AnalyzeInput): Promise<Analys
     },
   }));
 
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: [
-      {
-        role: "user",
-        parts: [...imageParts, { text: userPrompt }],
-      },
-    ],
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      responseMimeType: "application/json",
-      responseSchema: ANALYSIS_RESPONSE_SCHEMA,
-      temperature: 0.3,
-    },
-  });
+  let lastError: unknown;
+  for (const model of GEMINI_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [...imageParts, { text: userPrompt }],
+          },
+        ],
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          responseMimeType: "application/json",
+          responseSchema: ANALYSIS_RESPONSE_SCHEMA,
+          temperature: 0.3,
+        },
+      });
 
-  const text = response.text;
-  if (!text) {
-    throw new Error("Empty response from Gemini");
+      const text = response.text;
+      if (!text) throw new Error("Empty response from Gemini");
+      return normalizeResult(JSON.parse(text));
+    } catch (err) {
+      // Busy, quota, retired model or a bad answer: move on to the next model
+      lastError = err;
+      console.warn(`[analyze] ${model} failed:`, err instanceof Error ? err.message.slice(0, 200) : "Unknown error");
+    }
   }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new Error("Invalid JSON response from Gemini");
-  }
-
-  return normalizeResult(parsed);
+  throw lastError instanceof Error ? lastError : new Error("All analysis models failed");
 }
