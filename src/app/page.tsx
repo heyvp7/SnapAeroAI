@@ -18,9 +18,7 @@ import {
 } from "@/lib/db";
 import { compressPhoto } from "@/lib/imageUtils";
 import { formatScanDate } from "@/lib/dateUtils";
-import type { AnalysisResult, AqiData, PendingPhoto, RoomScan } from "@/lib/types";
-
-const MAX_PHOTOS = 5;
+import { MAX_PHOTOS, type AnalysisResult, type AqiData, type PendingPhoto, type RoomScan } from "@/lib/types";
 
 const DEFAULT_AQI: AqiData = {
   aqi: 42,
@@ -236,6 +234,7 @@ export default function HomePage() {
 
   const effectiveAqi = previewHighAqi ? 165 : aqiData.aqi;
   const isHighAqi = effectiveAqi >= 150;
+  const keepClosed = previewHighAqi || !(aqiData.canOpenWindows ?? effectiveAqi < 100);
 
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-20 md:pb-10">
@@ -250,19 +249,20 @@ export default function HomePage() {
       />
 
       <main className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:py-7">
+        <h1 className="sr-only">SnapAeroAI air quality dashboard</h1>
         {/* Mobile AQI & Window Safety Card */}
         <section className="mb-4 rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.04)] md:hidden">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
-                isHighAqi
+                keepClosed
                   ? "bg-[#ffdad6] text-[#93000a]"
                   : "bg-[#6cf8bb]/60 text-[#005236]"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isHighAqi ? "bg-[#ba1a1a]" : "bg-[#006c49]"
+                  keepClosed ? "bg-[#ba1a1a]" : "bg-[#006c49]"
                 }`}
               />
               AQI {effectiveAqi} · {aqiData.category ?? (isHighAqi ? "Unhealthy" : "Good")}
@@ -284,12 +284,12 @@ export default function HomePage() {
 
           <div
             className={`mt-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium ${
-              isHighAqi
+              keepClosed
                 ? "bg-[#fff5f5] text-[#93000a]"
                 : "bg-[#f0fdf4] text-[#005236]"
             }`}
           >
-            {isHighAqi ? (
+            {keepClosed ? (
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#ba1a1a]" />
             ) : (
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#006c49]" />
@@ -298,7 +298,7 @@ export default function HomePage() {
               {previewHighAqi
                 ? "Keep windows closed — High AQI preview active"
                 : aqiData.ventilationAdvice
-                  ?? (isHighAqi ? "Keep windows closed — high outdoor PM2.5" : "Safe to open windows for natural ventilation")}
+                  ?? (keepClosed ? "Keep windows closed — high outdoor PM2.5" : "Safe to open windows for natural ventilation")}
             </span>
           </div>
         </section>
@@ -361,14 +361,17 @@ export default function HomePage() {
                 </h2>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#3e4850]">
+                    <label htmlFor="city-select" className="block text-xs font-medium text-[#3e4850]">
                       City / Location
                     </label>
                     <select
+                      id="city-select"
                       value={aqiData.city}
                       onChange={(e) => fetchAqi({ city: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#131b2e]"
+                      className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-3 text-base text-[#131b2e]"
                     >
+                      {/* Live lookups return longer names than the presets below */}
+                      <option value={aqiData.city} hidden>{aqiData.city}</option>
                       <option value="Chennai, India">Chennai, India</option>
                       <option value="Bengaluru, India">Bengaluru, India</option>
                       <option value="Mumbai, India">Mumbai, India</option>
@@ -395,7 +398,9 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setPreviewHighAqi((v) => !v)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      aria-label="Preview high AQI"
+                      aria-pressed={previewHighAqi}
+                      className={`min-h-11 min-w-16 rounded-full px-3 py-1 text-xs font-semibold ${
                         previewHighAqi
                           ? "bg-[#ba1a1a] text-white"
                           : "bg-[#e2e7ff] text-[#006591]"
@@ -415,7 +420,7 @@ export default function HomePage() {
           {/* Right Sidebar: Timeline */}
           <div
             className={`lg:col-span-4 ${
-              mobileTab === "history" ? "block" : "hidden lg:block"
+              mobileTab === "history" ? "block" : "hidden md:block"
             }`}
           >
             <HistoryTimeline

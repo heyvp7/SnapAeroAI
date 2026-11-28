@@ -1,3 +1,6 @@
+/** Shared by the uploader UI and the /api/analyze validation. */
+export const MAX_PHOTOS = 2;
+
 export type TaskPriority = "High" | "Medium" | "Low";
 
 export interface ChecklistTask {

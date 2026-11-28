@@ -242,7 +242,7 @@ export function TopBar({
             onClick={handleUseMyLocation}
             disabled={geoLoading}
             aria-label="Use my location"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#006591] disabled:opacity-60"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#006591] disabled:opacity-60"
           >
             {geoLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -257,7 +257,7 @@ export function TopBar({
               aria-label="Select Room"
               value={roomName}
               onChange={(e) => onChangeRoom(e.target.value)}
-              className="appearance-none rounded-full border border-[#e2e8f0] bg-[#f8fafc] py-1 pl-3 pr-6 text-xs font-medium text-[#131b2e] outline-none"
+              className="appearance-none rounded-full border border-[#e2e8f0] bg-[#f8fafc] min-h-11 py-1 pl-3 pr-6 text-base font-medium text-[#131b2e]"
             >
               {ROOMS.map((r) => (
                 <option key={r} value={r}>
@@ -268,6 +268,12 @@ export function TopBar({
           </div>
         </div>
       </div>
+
+      {geoError && (
+        <p role="alert" className="px-4 pb-2 text-xs font-medium text-[#93000a] md:hidden">
+          {geoError}
+        </p>
+      )}
     </header>
   );
 }

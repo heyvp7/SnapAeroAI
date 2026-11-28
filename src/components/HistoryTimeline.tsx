@@ -50,7 +50,7 @@ export function HistoryTimeline({
             return (
               <li
                 key={scan.id}
-                className={`group relative rounded-xl border transition ${
+                className={`relative rounded-xl border transition ${
                   isActive
                     ? "border-[#0ea5e9]/40 bg-[#e2e7ff]/60"
                     : "border-[#f1f5f9] bg-[#f8fafc] hover:border-[#e2e8f0] hover:bg-[#f2f3ff]/60"
@@ -59,7 +59,8 @@ export function HistoryTimeline({
                 <button
                   type="button"
                   onClick={() => onSelectScan(scan.id)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                  aria-current={isActive ? "true" : undefined}
+                  className="flex w-full items-center justify-between gap-3 py-3 pl-4 pr-14 text-left"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#131b2e]">
@@ -86,14 +87,17 @@ export function HistoryTimeline({
 
                 <button
                   type="button"
-                  aria-label={`Delete ${formatScanDate(scan.createdAt)} scan`}
+                  aria-label={`Delete ${scan.roomName} scan from ${formatScanDate(scan.createdAt)} ${formatScanTime(scan.createdAt)}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    onDeleteScan(scan.id);
+                    // Always visible on touch screens, so guard against stray taps
+                    if (window.confirm("Delete this scan? This cannot be undone.")) {
+                      onDeleteScan(scan.id);
+                    }
                   }}
-                  className="absolute -right-1.5 -top-1.5 hidden h-6 w-6 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#64748b] shadow-sm hover:text-[#ba1a1a] group-hover:flex"
+                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#64748b] shadow-sm hover:text-[#ba1a1a]"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 aria-hidden="true" className="h-4 w-4" />
                 </button>
               </li>
             );

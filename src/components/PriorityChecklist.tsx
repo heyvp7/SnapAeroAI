@@ -34,7 +34,13 @@ export function PriorityChecklist({ tasks, onToggleTask }: PriorityChecklistProp
       </div>
 
       {/* Progress Bar */}
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#f1f5f9]">
+      <div
+        role="progressbar"
+        aria-label="Checklist progress"
+        aria-valuenow={progressPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#f1f5f9]">
         <div
           className="h-full rounded-full bg-[#006c49] transition-all duration-300"
           style={{ width: `${progressPct}%` }}
@@ -50,7 +56,8 @@ export function PriorityChecklist({ tasks, onToggleTask }: PriorityChecklistProp
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+              aria-pressed={active}
+              className={`min-h-11 min-w-11 rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 active
                   ? "bg-[#006591] text-white shadow-sm"
                   : "bg-[#f2f3ff] text-[#3e4850] hover:bg-[#e2e7ff]"
@@ -77,6 +84,8 @@ export function PriorityChecklist({ tasks, onToggleTask }: PriorityChecklistProp
               <button
                 type="button"
                 onClick={() => onToggleTask(task.id)}
+                role="checkbox"
+                aria-checked={task.completed}
                 className="flex w-full items-start justify-between gap-3 rounded-xl border border-[#f1f5f9] bg-[#f8fafc] px-4 py-3 text-left transition hover:border-[#e2e8f0] hover:bg-[#f2f3ff]/60"
               >
                 <div className="flex items-start gap-3">

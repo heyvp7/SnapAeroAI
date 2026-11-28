@@ -31,16 +31,17 @@ export function MobileBottomNav({ activeTab, onChangeTab }: MobileBottomNavProps
               key={item.id}
               type="button"
               onClick={() => onChangeTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition ${
-                active ? "text-[#0ea5e9]" : "text-[#64748b]"
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-12 py-1 text-xs font-medium transition ${
+                active ? "text-[#006591]" : "text-[#526077]"
               }`}
             >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                  active ? "bg-[#0ea5e9]/15 text-[#0ea5e9]" : ""
+                  active ? "bg-[#0ea5e9]/15 text-[#006591]" : ""
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon aria-hidden="true" className="h-4 w-4" />
               </span>
               <span>{item.label}</span>
             </button>

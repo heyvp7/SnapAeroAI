@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Camera, Trash2, Sparkles, Upload } from "lucide-react";
-import type { RoomPhoto } from "@/lib/types";
+import { MAX_PHOTOS, type RoomPhoto } from "@/lib/types";
 
 interface PhotoUploaderProps {
   photos: RoomPhoto[];
@@ -44,12 +44,13 @@ export function PhotoUploader({
           </h2>
         </div>
         <span className="rounded-full bg-[#f2f3ff] px-3 py-1 text-xs font-medium text-[#3e4850] tabular-nums">
-          {photos.length}/5 photos added
+          {photos.length}/{MAX_PHOTOS} photos added
         </span>
       </div>
 
       {/* Drop Zone */}
-      <div
+      <button
+        type="button"
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragging(true);
@@ -57,46 +58,35 @@ export function PhotoUploader({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition ${
+        className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition ${
           isDragging
             ? "border-[#0ea5e9] bg-[#f0f9ff]"
             : "border-[#bec8d2] bg-[#f2f3ff]/60 hover:border-[#006591] hover:bg-[#f2f3ff]"
         }`}
       >
-        <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[#e2e7ff] text-[#006591]">
+        <span className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[#e2e7ff] text-[#006591]">
           {isDragging ? <Upload className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
-        </div>
-        <p className="text-sm font-semibold text-[#131b2e]">
-          Drag & drop room photos here, or click to browse
-        </p>
-        <p className="mt-1 text-xs text-[#64748b]">
-          Capture sinks, floor corners, vents, and windows for AI dust & moisture detection (Max 5)
-        </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          // The input lives inside the drop zone: without this, its click bubbles
-          // back to the zone's onClick, re-triggering the picker and cancelling it
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => {
-            if (e.target.files?.length) {
-              onAddPhotos(e.target.files);
-              e.target.value = "";
-            }
-          }}
-        />
-      </div>
+        </span>
+        <span className="text-sm font-semibold text-[#131b2e]">
+          Tap to take or choose room photos, or drag them here
+        </span>
+        <span className="mt-1 text-xs text-[#526077]">
+          Capture sinks, floor corners, vents, and windows for AI dust & moisture detection (Max {MAX_PHOTOS})
+        </span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            onAddPhotos(e.target.files);
+            e.target.value = "";
+          }
+        }}
+      />
 
       {/* Photo Previews */}
       {photos.length > 0 && (
@@ -124,7 +114,7 @@ export function PhotoUploader({
                   e.stopPropagation();
                   onRemovePhoto(photo.id);
                 }}
-                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#131b2e]/75 text-white transition hover:bg-[#ba1a1a]"
+                className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#131b2e]/75 text-white transition hover:bg-[#ba1a1a]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -148,7 +138,7 @@ export function PhotoUploader({
           type="button"
           disabled={photos.length === 0 || isAnalyzing}
           onClick={onAnalyze}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#006591] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004c6e] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#006591] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004c6e] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
         >
           <Sparkles className="h-4 w-4" />
           {isAnalyzing ? "Analyzing Room Air Quality..." : "Analyze Room Air Quality"}

@@ -3,7 +3,7 @@ import "server-only";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import type { AnalysisResult, AnalysisTask, RoomScan, TaskPriority } from "@/lib/types";
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.8-flash";
 
 const ANALYSIS_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,

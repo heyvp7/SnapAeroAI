@@ -11,9 +11,9 @@ interface DiagnosisCardProps {
 export function DiagnosisCard({ scan, isAnalyzing }: DiagnosisCardProps) {
   if (isAnalyzing) {
     return (
-      <section className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.04)]">
+      <section role="status" className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.04)]">
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <Loader2 className="mb-3 h-10 w-10 animate-spin text-[#0ea5e9]" />
+          <Loader2 aria-hidden="true" className="mb-3 h-10 w-10 animate-spin text-[#0ea5e9]" />
           <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[#131b2e]">
             Scanning Room Telemetry...
           </h3>
@@ -36,7 +36,7 @@ export function DiagnosisCard({ scan, isAnalyzing }: DiagnosisCardProps) {
             No Room Scan Yet
           </h3>
           <p className="mt-1 max-w-md text-sm text-[#64748b]">
-            Upload 1 to 5 room photos above and click{" "}
+            Upload 1 or 2 room photos above and click{" "}
             <span className="font-medium text-[#131b2e]">Analyze Room Air Quality</span> to generate
             your Room Health Index and prioritized checklist.
           </p>

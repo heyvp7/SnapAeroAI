@@ -3,9 +3,9 @@ import {
   analyzeRoomWithGemini,
   GeminiConfigError,
 } from "@/lib/server/geminiAnalyzer";
+import { MAX_PHOTOS } from "@/lib/types";
 
-const MAX_PHOTOS = 5;
-// Vercel rejects function request bodies over 4.5 MB, so 5 photos must fit under that
+// Keeps the whole request well under Vercel's 4.5 MB function body limit
 const MAX_PHOTO_BYTES = 800 * 1024;
 
 function fail(error: string, status = 400) {
