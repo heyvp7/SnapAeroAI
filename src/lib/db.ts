@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { isHousehold, isTravel, type RoomScan, type UserProfile } from "./types";
+import { LEGACY_TRAVEL_PRIVATE, isHousehold, isTravel, type CachedDailyAction, type RoomScan, type UserProfile } from "./types";
 
 interface SnapAeroDB extends DBSchema {
   scans: {
@@ -108,7 +108,8 @@ export async function getProfile(): Promise<UserProfile & { onboardingSeen: bool
     city: city ?? undefined,
     household: isHousehold(household) ? household : undefined,
     travel: isTravel(travel) ? travel : undefined,
-    onboardingSeen: seen === "true",
+    // Old "Bike/Car" answers must be re-chosen, so show the popup once more
+    onboardingSeen: seen === "true" && travel !== LEGACY_TRAVEL_PRIVATE,
   };
 }
 
@@ -134,4 +135,29 @@ export async function saveProfile(profile: UserProfile): Promise<void> {
 /** Remembers that the user skipped onboarding, so it does not reappear. */
 export async function markOnboardingSeen(): Promise<void> {
   await setPreference(ONBOARDING_SEEN_KEY, "true");
+  // Drop an old "Bike/Car" answer so skipping does not bring the popup back
+  if ((await getPreference("travel")) === LEGACY_TRAVEL_PRIVATE) {
+    const db = getDb();
+    if (db) await (await db).delete("preferences", "travel");
+  }
+}
+
+// ─── Today's Smog Action card cache (one row in `preferences`) ───────────────
+
+const DAILY_ACTION_KEY = "dailyAction";
+
+/** Returns the cached card only if it matches `cacheKey`. */
+export async function getCachedDailyAction(cacheKey: string): Promise<CachedDailyAction | null> {
+  const raw = await getPreference(DAILY_ACTION_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as CachedDailyAction;
+    return parsed.cacheKey === cacheKey && Array.isArray(parsed.actions) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveDailyAction(card: CachedDailyAction): Promise<void> {
+  await setPreference(DAILY_ACTION_KEY, JSON.stringify(card));
 }

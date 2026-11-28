@@ -24,7 +24,7 @@ Who lives here?
 [Family with kids/elderly]  [Shared flat / bachelors]  [Other]
 
 How do you usually travel?
-[Bike/Car]  [Public transport]  [Walk/Cycle]
+[Motorbike/Scooter]  [Car]  [Public transport]  [Walk/Cycle]
 
 Saved on this device. Your answers are sent with your photos to the AI to tailor advice.
 
@@ -88,3 +88,20 @@ Saved on this device. Your answers are sent with your photos to the AI to tailor
 - [ ] The popup works with keyboard only and at 375px width.
 - [ ] `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build` pass. There is one known `<img>` lint warning.
 - [ ] The final report says what was not verified.
+
+## Status (2026-11-28)
+- Steps 1–4 done (storage, popup, Edit profile, profile sent to analysis).
+- Tests (step 5) deferred by the owner; checked manually for now.
+
+## Phase 2: Today's Smog Action card
+
+Moved into scope by the owner after Phase 1.
+
+- One text-only call to a new `POST /api/daily-action` using `gemini-3.1-flash-lite`. Photo analysis keeps its own model; the two are not mixed.
+- Sent only when live AQI is available and household or travel is set. Input is the AQI number and the allowed household/travel values only (no city name, no free text).
+- Runs in the background after Save or on page load; it never blocks the popup or photo upload. On failure the card is hidden.
+- Result cached in the `preferences` store (key `dailyAction`) for the day. Cache key: local date + household + travel + AQI band. No database version change.
+- Output: about 3 actions, each with a short "why it helps you". No invented numbers, no claims about reducing city smog.
+- Tests deferred along with step 5.
+- Travel "Bike/Car" split into Motorbike/Scooter and Car (owner decision). A saved old "Bike/Car" answer is dropped and the popup is shown once more.
+- The card's system instruction follows the owner-supplied rules. The prompt sends fixed codes (for example `PUBLIC_TRANSPORT`, `UNKNOWN`), defined next to the labels in `src/lib/types.ts`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ShieldCheck, AlertTriangle, MapPin, ChevronRight, Calendar } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { PhotoUploader } from "@/components/PhotoUploader";
@@ -9,20 +9,23 @@ import { PriorityChecklist } from "@/components/PriorityChecklist";
 import { HistoryTimeline } from "@/components/HistoryTimeline";
 import { MobileBottomNav, type MobileTab } from "@/components/MobileBottomNav";
 import { OnboardingDialog, type AqiResponse } from "@/components/OnboardingDialog";
+import { SmogActionCard, type SmogActionState } from "@/components/SmogActionCard";
 import {
   deleteScan,
   getAllScans,
+  getCachedDailyAction,
   getPreference,
   getProfile,
   markOnboardingSeen,
   saveProfile,
+  saveDailyAction,
   saveScan,
   setPreference,
   toggleTaskInScan,
 } from "@/lib/db";
 import { compressPhoto } from "@/lib/imageUtils";
 import { formatScanDate } from "@/lib/dateUtils";
-import { MAX_PHOTOS, type AnalysisResult, type AqiData, type PendingPhoto, type RoomScan, type UserProfile } from "@/lib/types";
+import { MAX_PHOTOS, type AnalysisResult, type AqiData, type DailyActionResult, type PendingPhoto, type RoomScan, type UserProfile, dailyActionCacheKey } from "@/lib/types";
 
 const DEFAULT_AQI: AqiData = {
   aqi: 42,
@@ -45,6 +48,9 @@ export default function HomePage() {
   const [dbLoaded, setDbLoaded] = useState(false);
   const [profile, setProfile] = useState<UserProfile>({});
   const [showOnboarding, setShowOnboarding] = useState(false);
+
+  const [smogAction, setSmogAction] = useState<SmogActionState>({ kind: "hidden" });
+  const smogActionKeyRef = useRef<string | null>(null);
 
   const applyAqi = useCallback((json: AqiResponse) => {
     const j = json as unknown as AqiData;
@@ -138,6 +144,55 @@ export default function HomePage() {
   // fetchAqi is stable (useCallback with no deps)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ── Today's Smog Action: runs in the background, never blocks the UI ───────
+  // Needs live AQI and at least one profile choice. Cached for the day per key.
+  const liveAqi = aqiData.fetchStatus === "ok" ? aqiData.aqi : null;
+  useEffect(() => {
+    const { household, travel } = profile;
+    if (liveAqi === null || (!household && !travel)) {
+      smogActionKeyRef.current = null;
+      return;
+    }
+    const cacheKey = dailyActionCacheKey(new Date(), liveAqi, { household, travel });
+    if (smogActionKeyRef.current === cacheKey) return; // already loaded or in flight
+    smogActionKeyRef.current = cacheKey;
+
+    (async () => {
+      const cached = await getCachedDailyAction(cacheKey).catch(() => null);
+      if (cached) {
+        if (smogActionKeyRef.current === cacheKey) setSmogAction({ kind: "ready", actions: cached.actions });
+        return;
+      }
+      setSmogAction({ kind: "loading" });
+      try {
+        const res = await fetch("/api/daily-action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ aqi: liveAqi, household, travel }),
+        });
+        if (res.status === 503) {
+          // Every model was busy: say so, and try again on the next reload or change
+          if (smogActionKeyRef.current === cacheKey) {
+            smogActionKeyRef.current = null;
+            setSmogAction({ kind: "unavailable" });
+          }
+          return;
+        }
+        if (!res.ok) throw new Error();
+        const result = (await res.json()) as DailyActionResult;
+        if (smogActionKeyRef.current !== cacheKey) return; // profile or AQI changed meanwhile
+        setSmogAction({ kind: "ready", actions: result.actions });
+        await saveDailyAction({ ...result, cacheKey }).catch(() => {});
+      } catch {
+        // On failure the card stays hidden; allow a retry on the next change or reload
+        if (smogActionKeyRef.current === cacheKey) {
+          smogActionKeyRef.current = null;
+          setSmogAction({ kind: "hidden" });
+        }
+      }
+    })();
+  }, [liveAqi, profile]);
 
   const activeScan = scans.find((s) => s.id === activeScanId) ?? null;
 
@@ -340,6 +395,11 @@ export default function HomePage() {
             </span>
           </div>
         </section>
+
+        {/* Hidden whenever live AQI or the profile choices are missing */}
+        <SmogActionCard
+          state={liveAqi !== null && (profile.household || profile.travel) ? smogAction : { kind: "hidden" }}
+        />
 
         {/* Desktop 12-col Grid / Mobile Tabbed Views */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
